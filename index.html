@@ -1,0 +1,538 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101114">
+<title>CreatorFlow — Content Production</title>
+<style>
+:root {
+  --bg:#101114;
+  --panel:#181a20;
+  --panel2:#20232b;
+  --border:#2b2e38;
+  --text:#f3f3f5;
+  --muted:#9296a3;
+  --accent:#a78bfa;
+  --green:#5bc99b;
+  --orange:#e9a76b;
+  --red:#ed777e;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+button,input,textarea,select {font:inherit}
+button {cursor:pointer}
+.app {display:flex;min-height:100vh}
+.sidebar {
+  width:245px;
+  padding:26px 16px;
+  border-right:1px solid var(--border);
+  background:#14151a;
+  position:fixed;
+  top:0;bottom:0;left:0;
+  display:flex;flex-direction:column;
+  z-index:10;
+}
+.logo {display:flex;align-items:center;gap:11px;padding:0 10px 32px}
+.logo-icon {
+  width:37px;height:37px;border-radius:12px;
+  display:grid;place-items:center;
+  background:var(--accent);color:#15121f;
+  font-weight:900;font-size:20px;
+}
+.logo-name {font-size:19px;font-weight:750;letter-spacing:-.7px}
+.logo-name span {color:var(--accent)}
+.nav-label {
+  color:#707480;font-size:10px;font-weight:800;
+  letter-spacing:1.5px;padding:12px 12px 9px;
+}
+.nav-btn {
+  width:100%;border:0;background:none;color:var(--muted);
+  padding:12px;border-radius:10px;text-align:left;
+  display:flex;align-items:center;gap:12px;margin-bottom:4px;
+}
+.nav-btn:hover,.nav-btn.active {background:var(--panel2);color:white}
+.nav-btn.active {box-shadow:inset 3px 0 var(--accent)}
+.nav-icon {width:20px;text-align:center;font-size:17px}
+.sidebar-bottom {margin-top:auto}
+.profile {
+  border-top:1px solid var(--border);padding:17px 7px 0;
+  display:flex;align-items:center;gap:10px;
+}
+.avatar {
+  width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;background:#39304c;
+  color:#d7c5ff;font-weight:700;flex-shrink:0;
+}
+.profile small {display:block;color:var(--muted);margin-top:3px}
+.main {margin-left:245px;width:calc(100% - 245px);padding:35px 42px 70px;max-width:1600px}
+.topbar {display:flex;align-items:center;justify-content:space-between;margin-bottom:35px}
+.eyebrow {color:var(--muted);font-size:12px;margin-bottom:7px}
+h1 {font-size:28px;letter-spacing:-1px;margin:0}
+.subtitle {color:var(--muted);font-size:13px;margin-top:8px}
+.primary {
+  border:0;background:var(--accent);color:#171222;
+  padding:11px 17px;border-radius:10px;font-weight:750;
+}
+.primary:hover {filter:brightness(1.1)}
+.secondary {
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--text);padding:10px 14px;border-radius:9px;
+}
+.stats {
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:15px;margin-bottom:25px;
+}
+.card {
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:19px;
+}
+.stat-top {display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon {font-size:18px}
+.stat-number {font-size:29px;font-weight:750;margin-top:15px;letter-spacing:-1px}
+.stat-note {color:var(--muted);font-size:11px;margin-top:5px}
+.content-grid {display:grid;grid-template-columns:1.5fr 1fr;gap:17px}
+.section-card {
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:21px;margin-bottom:18px;
+}
+.section-head {display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+.section-head h2 {font-size:16px;margin:0}
+.link {background:none;border:0;color:var(--accent);font-size:12px}
+.project {
+  padding:15px 0;border-top:1px solid var(--border);
+}
+.project:first-of-type {border-top:0}
+.project-line {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.project-title {font-size:14px;font-weight:700}
+.project-description {font-size:12px;color:var(--muted);margin-top:5px}
+.tag {font-size:10px;padding:5px 9px;border-radius:20px;background:#2a2637;color:#c7b3ff}
+.progress-track {height:6px;background:#30323b;border-radius:10px;margin-top:13px;overflow:hidden}
+.progress-fill {height:100%;background:var(--accent);border-radius:10px}
+.project-meta {display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:8px}
+.task {
+  display:flex;align-items:flex-start;gap:11px;
+  padding:13px 0;border-top:1px solid var(--border);
+}
+.task:first-of-type {border-top:0}
+.task-check {
+  width:17px;height:17px;flex-shrink:0;
+  border:1px solid #666b78;border-radius:5px;
+  background:transparent;color:white;padding:0;
+}
+.task-check.done {background:var(--green);border-color:var(--green)}
+.task-title {font-size:12px;font-weight:650}
+.task-title.done {text-decoration:line-through;color:var(--muted)}
+.task-sub {color:var(--muted);font-size:10px;margin-top:5px}
+.page {display:none}
+.page.active {display:block}
+.toolbar {display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.search {
+  flex:1;min-width:150px;background:var(--panel);
+  border:1px solid var(--border);color:white;
+  border-radius:9px;padding:11px 13px;outline:none;
+}
+select {
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--text);border-radius:9px;padding:10px;
+}
+.project-grid {display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.project-box {background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:19px}
+.project-box h3 {font-size:16px;margin:12px 0 7px}
+.project-box p {font-size:12px;color:var(--muted);line-height:1.5;min-height:35px}
+.project-box .progress-track {margin-top:20px}
+.project-footer {display:flex;justify-content:space-between;margin-top:12px;font-size:11px;color:var(--muted)}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;min-width:540px}
+th {text-align:left;color:var(--muted);font-size:11px;font-weight:600;padding:12px;border-bottom:1px solid var(--border)}
+td {padding:15px 12px;border-bottom:1px solid var(--border);font-size:12px}
+.status {padding:5px 9px;border-radius:20px;font-size:10px;background:#292b35;white-space:nowrap}
+.status.done {color:var(--green);background:#1e342d}
+.status.progress {color:var(--accent);background:#302941}
+.status.todo {color:var(--orange);background:#382d23}
+.member {display:flex;align-items:center;gap:11px}
+.member-info small {display:block;color:var(--muted);margin-top:4px}
+.member-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.member-card {background:var(--panel);border:1px solid var(--border);padding:18px;border-radius:13px}
+.member-card .avatar {margin-bottom:12px}
+.member-card h3 {font-size:14px;margin:0}
+.member-card p {color:var(--muted);font-size:11px}
+.empty {text-align:center;padding:40px 15px;color:var(--muted);font-size:13px}
+.calendar-list {display:grid;gap:10px}
+.calendar-item {display:flex;gap:15px;align-items:center;padding:15px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.calendar-date {min-width:52px;text-align:center;border-right:1px solid var(--border);padding-right:13px}
+.calendar-date strong {font-size:20px;display:block}
+.calendar-date small {font-size:10px;color:var(--muted)}
+.bar-row {display:grid;grid-template-columns:90px 1fr 35px;gap:12px;align-items:center;margin:17px 0;font-size:11px}
+.bar {height:9px;background:#30323b;border-radius:9px;overflow:hidden}
+.bar div {height:100%;background:var(--accent)}
+.modal-backdrop {
+  display:none;position:fixed;inset:0;background:#000b;
+  z-index:30;align-items:center;justify-content:center;padding:15px;
+}
+.modal-backdrop.open {display:flex}
+.modal {width:100%;max-width:440px;background:#1a1c23;border:1px solid var(--border);border-radius:16px;padding:23px}
+.modal h2 {font-size:19px;margin:0 0 20px}
+.field {margin:13px 0}
+.field label {display:block;font-size:11px;color:var(--muted);margin-bottom:7px}
+.field input,.field textarea,.field select {
+  width:100%;background:#111318;border:1px solid var(--border);
+  border-radius:8px;color:white;padding:11px;outline:none;
+}
+.field textarea {resize:vertical;min-height:75px}
+.modal-actions {display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.toast {
+  position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+  background:#282b34;border:1px solid var(--border);padding:12px 18px;
+  border-radius:10px;font-size:12px;display:none;z-index:50;
+}
+.mobile-head {display:none}
+@media(max-width:850px) {
+  .sidebar {width:205px}
+  .main {margin-left:205px;width:calc(100% - 205px);padding:27px 20px}
+  .stats {grid-template-columns:repeat(2,1fr)}
+  .content-grid {grid-template-columns:1fr}
+  .member-grid {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px) {
+  .sidebar {
+    position:fixed;top:auto;bottom:0;left:0;right:0;
+    width:100%;height:67px;padding:5px 7px;
+    border-right:0;border-top:1px solid var(--border);
+    flex-direction:row;background:#15161c;
+  }
+  .logo,.nav-label,.sidebar-bottom {display:none}
+  .sidebar nav {display:flex;width:100%;justify-content:space-around}
+  .nav-btn {width:auto;flex:1;justify-content:center;flex-direction:column;gap:3px;margin:0;padding:5px 2px;font-size:9px}
+  .nav-icon {font-size:18px}
+  .main {margin:0;width:100%;padding:25px 15px 95px}
+  .topbar {margin-bottom:24px}
+  h1 {font-size:24px}
+  .topbar .primary {font-size:11px;padding:10px}
+  .stats {gap:9px}
+  .card {padding:14px}
+  .stat-number {font-size:25px}
+  .project-grid {grid-template-columns:1fr}
+  .member-grid {grid-template-columns:repeat(2,1fr)}
+  .section-card {padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">C</div>
+    <div class="logo-name">Creator<span>Flow</span></div>
+  </div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav>
+    <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+    <button class="nav-btn" data-page="projects"><span class="nav-icon">▦</span>Projects</button>
+    <button class="nav-btn" data-page="tasks"><span class="nav-icon">✓</span>Tasks</button>
+    <button class="nav-btn" data-page="team"><span class="nav-icon">♧</span>Team</button>
+    <button class="nav-btn" data-page="calendar"><span class="nav-icon">▣</span>Calendar</button>
+    <button class="nav-btn" data-page="analytics"><span class="nav-icon">↗</span>Analytics</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="nav-label">ACCOUNT</div>
+    <div class="profile">
+      <div class="avatar">I</div>
+      <div><strong>Intermezzo</strong><small>Workspace owner</small></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">WORKSPACE / <span id="crumb">OVERVIEW</span></div>
+      <h1 id="page-title">Dashboard</h1>
+      <div class="subtitle">Manage your creative work in one place.</div>
+    </div>
+    <button class="primary" onclick="openProjectModal()">+ New project</button>
+  </header>
+
+  <section class="page active" id="dashboard">
+    <div class="stats">
+      <div class="card"><div class="stat-top">Total projects <span class="stat-icon">▦</span></div><div class="stat-number" id="stat-projects">0</div><div class="stat-note">In your workspace</div></div>
+      <div class="card"><div class="stat-top">Active tasks <span class="stat-icon">◷</span></div><div class="stat-number" id="stat-active">0</div><div class="stat-note">Not completed yet</div></div>
+      <div class="card"><div class="stat-top">Completed <span class="stat-icon">✓</span></div><div class="stat-number" id="stat-done">0</div><div class="stat-note">Finished tasks</div></div>
+      <div class="card"><div class="stat-top">Team members <span class="stat-icon">♧</span></div><div class="stat-number" id="stat-team">3</div><div class="stat-note">Workspace contributors</div></div>
+    </div>
+    <div class="content-grid">
+      <div class="section-card">
+        <div class="section-head"><h2>Recent projects</h2><button class="link" onclick="navigate('projects')">View all →</button></div>
+        <div id="dashboard-projects"></div>
+      </div>
+      <div class="section-card">
+        <div class="section-head"><h2>Upcoming tasks</h2><button class="link" onclick="navigate('tasks')">View all →</button></div>
+        <div id="dashboard-tasks"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="projects">
+    <div class="toolbar">
+      <input class="search" id="project-search" placeholder="Search projects..." oninput="renderProjects()">
+      <button class="primary" onclick="openProjectModal()">+ Create project</button>
+    </div>
+    <div class="project-grid" id="project-list"></div>
+  </section>
+
+  <section class="page" id="tasks">
+    <div class="toolbar">
+      <input class="search" id="task-search" placeholder="Search tasks..." oninput="renderTasks()">
+      <select id="task-filter" onchange="renderTasks()">
+        <option value="all">All tasks</option>
+        <option value="todo">To do</option>
+        <option value="progress">In progress</option>
+        <option value="done">Completed</option>
+      </select>
+      <button class="primary" onclick="openTaskModal()">+ New task</button>
+    </div>
+    <div class="section-card table-wrap">
+      <table>
+        <thead><tr><th>TASK</th><th>PROJECT</th><th>STATUS</th><th>DUE DATE</th><th>ACTION</th></tr></thead>
+        <tbody id="task-list"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="page" id="team">
+    <div class="section-card">
+      <div class="section-head"><h2>Workspace team</h2><span class="tag">Demo workspace</span></div>
+      <div class="member-grid" id="team-list"></div>
+      <p class="subtitle">Team profiles are demo data in this first version.</p>
+    </div>
+  </section>
+
+  <section class="page" id="calendar">
+    <div class="section-card">
+      <div class="section-head"><h2>Upcoming deadlines</h2><span class="tag">Task calendar</span></div>
+      <div id="calendar-list" class="calendar-list"></div>
+    </div>
+  </section>
+
+  <section class="page" id="analytics">
+    <div class="section-card">
+      <div class="section-head"><h2>Production overview</h2><span class="tag">Live workspace data</span></div>
+      <div id="analytics-content"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="project-modal" onclick="backdropClose(event,'project-modal')">
+ <div class="modal">
+  <h2>Create a project</h2>
+  <form id="project-form">
+   <div class="field"><label>PROJECT NAME</label><input id="project-name" required maxlength="60" placeholder="e.g. Summer campaign"></div>
+   <div class="field"><label>DESCRIPTION</label><textarea id="project-desc" placeholder="What are you creating?"></textarea></div>
+   <div class="field"><label>CATEGORY</label><select id="project-category"><option>Video production</option><option>Social media</option><option>Marketing campaign</option><option>Branding</option><option>Other</option></select></div>
+   <div class="field"><label>DEADLINE</label><input id="project-date" type="date"></div>
+   <div class="modal-actions"><button type="button" class="secondary" onclick="closeModal('project-modal')">Cancel</button><button class="primary">Create project</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="modal-backdrop" id="task-modal" onclick="backdropClose(event,'task-modal')">
+ <div class="modal">
+  <h2>Create a task</h2>
+  <form id="task-form">
+   <div class="field"><label>TASK NAME</label><input id="task-name" required maxlength="80" placeholder="e.g. Edit the first video"></div>
+   <div class="field"><label>PROJECT</label><select id="task-project"></select></div>
+   <div class="field"><label>ASSIGNEE</label><select id="task-assignee"><option>Intermezzo</option><option>Alex</option><option>Maria</option></select></div>
+   <div class="field"><label>DUE DATE</label><input id="task-date" type="date"></div>
+   <div class="field"><label>STATUS</label><select id="task-status"><option value="todo">To do</option><option value="progress">In progress</option><option value="done">Completed</option></select></div>
+   <div class="modal-actions"><button type="button" class="secondary" onclick="closeModal('task-modal')">Cancel</button><button class="primary">Create task</button></div>
+  </form>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const initialProjects = [
+ {id:1,name:"Brand identity launch",description:"Building a visual identity and launch campaign.",category:"Branding",date:"2026-12-25"},
+ {id:2,name:"Social media campaign",description:"Planning and producing short-form video content.",category:"Social media",date:"2026-12-29"},
+ {id:3,name:"Product video",description:"A promotional video for a new product.",category:"Video production",date:"2027-01-05"}
+];
+const initialTasks = [
+ {id:1,name:"Prepare creative brief",project:1,assignee:"Intermezzo",date:"2026-12-18",status:"done"},
+ {id:2,name:"Create moodboard",project:1,assignee:"Maria",date:"2026-12-20",status:"progress"},
+ {id:3,name:"Write video script",project:2,assignee:"Alex",date:"2026-12-22",status:"todo"},
+ {id:4,name:"Edit first draft",project:3,assignee:"Intermezzo",date:"2026-12-27",status:"progress"}
+];
+const members = [
+ {name:"Intermezzo",role:"Producer",initial:"I"},
+ {name:"Alex",role:"Video editor",initial:"A"},
+ {name:"Maria",role:"Designer",initial:"M"}
+];
+let projects = load("cf_projects",initialProjects);
+let tasks = load("cf_tasks",initialTasks);
+function load(key,fallback) {
+ try {const v=localStorage.getItem(key);return v?JSON.parse(v):fallback.map(x=>({...x}));}
+ catch(e){return fallback.map(x=>({...x}));}
+}
+function save() {
+ try {
+ localStorage.setItem("cf_projects",JSON.stringify(projects));
+ localStorage.setItem("cf_tasks",JSON.stringify(tasks));
+ } catch(e){toast("Storage unavailable in this browser");}
+}
+function escapeHTML(s) {
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function toast(message) {
+ const el=document.getElementById("toast");
+ el.textContent=message;el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",2300);
+}
+function navigate(page) {
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ const names={dashboard:"Dashboard",projects:"Projects",tasks:"Tasks",team:"Team",calendar:"Calendar",analytics:"Analytics"};
+ document.getElementById("page-title").textContent=names[page];
+ document.getElementById("crumb").textContent=page.toUpperCase();
+ renderAll();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+function progress(projectId) {
+ const list=tasks.filter(t=>t.project===projectId);
+ return list.length?Math.round(list.filter(t=>t.status==="done").length/list.length*100):0;
+}
+function projectName(id) {
+ return projects.find(p=>p.id===id)?.name||"No project";
+}
+function statusLabel(s) {
+ return {todo:"To do",progress:"In progress",done:"Completed"}[s]||s;
+}
+function renderStats() {
+ document.getElementById("stat-projects").textContent=projects.length;
+ document.getElementById("stat-active").textContent=tasks.filter(t=>t.status!=="done").length;
+ document.getElementById("stat-done").textContent=tasks.filter(t=>t.status==="done").length;
+ document.getElementById("stat-team").textContent=members.length;
+}
+function renderDashboard() {
+ const target=document.getElementById("dashboard-projects");
+ target.innerHTML=projects.length?projects.slice(0,4).map(p=>`
+ <div class="project">
+  <div class="project-line"><div class="project-title">${escapeHTML(p.name)}</div><span class="tag">${progress(p.id)}%</span></div>
+  <div class="project-description">${escapeHTML(p.category)}</div>
+  <div class="progress-track"><div class="progress-fill" style="width:${progress(p.id)}%"></div></div>
+  <div class="project-meta"><span>${tasks.filter(t=>t.project===p.id).length} tasks</span><span>${p.date||"No deadline"}</span></div>
+ </div>`).join(""):'<div class="empty">No projects yet. Create your first project.</div>';
+ const upcoming=tasks.filter(t=>t.status!=="done").slice(0,5);
+ document.getElementById("dashboard-tasks").innerHTML=upcoming.length?upcoming.map(t=>`
+ <div class="task">
+  <button class="task-check" onclick="toggleTask(${t.id})"></button>
+  <div><div class="task-title">${escapeHTML(t.name)}</div><div class="task-sub">${escapeHTML(t.assignee)} · ${t.date||"No deadline"}</div></div>
+ </div>`).join(""):'<div class="empty">No outstanding tasks.</div>';
+}
+function renderProjects() {
+ const q=(document.getElementById("project-search")?.value||"").toLowerCase();
+ const list=projects.filter(p=>(p.name+" "+p.category).toLowerCase().includes(q));
+ document.getElementById("project-list").innerHTML=list.length?list.map(p=>`
+ <article class="project-box">
+  <span class="tag">${escapeHTML(p.category)}</span>
+  <h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description||"No description provided.")}</p>
+  <div class="progress-track"><div class="progress-fill" style="width:${progress(p.id)}%"></div></div>
+  <div class="project-footer"><span>${progress(p.id)}% complete</span><span>${p.date||"No deadline"}</span></div>
+  <div class="project-footer"><span>${tasks.filter(t=>t.project===p.id).length} tasks</span><button class="link" onclick="deleteProject(${p.id})">Delete</button></div>
+ </article>`).join(""):'<div class="empty">No projects found.</div>';
+}
+function renderTasks() {
+ const q=(document.getElementById("task-search")?.value||"").toLowerCase();
+ const filter=document.getElementById("task-filter")?.value||"all";
+ const list=tasks.filter(t=>(t.name+" "+t.assignee+" "+projectName(t.project)).toLowerCase().includes(q)&&(filter==="all"||t.status===filter));
+ document.getElementById("task-list").innerHTML=list.length?list.map(t=>`
+ <tr>
+  <td><strong>${escapeHTML(t.name)}</strong><div class="task-sub">${escapeHTML(t.assignee)}</div></td>
+  <td>${escapeHTML(projectName(t.project))}</td>
+  <td><span class="status ${t.status}">${statusLabel(t.status)}</span></td>
+  <td>${t.date||"—"}</td>
+  <td><button class="link" onclick="cycleTask(${t.id})">Change status</button> <button class="link" onclick="deleteTask(${t.id})">Delete</button></td>
+ </tr>`).join(""):'<tr><td colspan="5"><div class="empty">No tasks found.</div></td></tr>';
+}
+function renderTeam() {
+ document.getElementById("team-list").innerHTML=members.map(m=>`
+ <div class="member-card"><div class="avatar">${m.initial}</div><h3>${escapeHTML(m.name)}</h3><p>${escapeHTML(m.role)}</p></div>`).join("");
+}
+function renderCalendar() {
+ const list=tasks.filter(t=>t.date).sort((a,b)=>a.date.localeCompare(b.date));
+ document.getElementById("calendar-list").innerHTML=list.length?list.map(t=>{
+ const d=new Date(t.date+"T12:00:00");
+ return `<div class="calendar-item"><div class="calendar-date"><strong>${d.getDate()}</strong><small>${d.toLocaleString("en",{month:"short"})}</small></div><div><strong>${escapeHTML(t.name)}</strong><div class="task-sub">${escapeHTML(projectName(t.project))} · ${statusLabel(t.status)}</div></div></div>`;
+ }).join(""):'<div class="empty">No deadlines scheduled.</div>';
+}
+function renderAnalytics() {
+ const done=tasks.filter(t=>t.status==="done").length;
+ const total=tasks.length;
+ const percent=total?Math.round(done/total*100):0;
+ document.getElementById("analytics-content").innerHTML=`
+ <div class="stats">
+  <div class="card"><div class="stat-top">Completion rate</div><div class="stat-number">${percent}%</div></div>
+  <div class="card"><div class="stat-top">Total tasks</div><div class="stat-number">${total}</div></div>
+ </div>
+ <h3 style="font-size:13px;margin-top:28px">Task distribution</h3>
+ ${["todo","progress","done"].map(s=>{
+ const n=tasks.filter(t=>t.status===s).length;
+ const w=total?Math.round(n/total*100):0;
+ return `<div class="bar-row"><span>${statusLabel(s)}</span><div class="bar"><div style="width:${w}%"></div></div><strong>${n}</strong></div>`;
+ }).join("")}
+ <p class="subtitle">Statistics are calculated from the tasks saved in this browser.</p>`;
+}
+function renderAll() {
+ renderStats();renderDashboard();renderProjects();renderTasks();renderTeam();renderCalendar();renderAnalytics();
+}
+function openProjectModal(){document.getElementById("project-modal").classList.add("open")}
+function openTaskModal(){
+ const sel=document.getElementById("task-project");
+ sel.innerHTML=projects.map(p=>`<option value="${p.id}">${escapeHTML(p.name)}</option>`).join("");
+ if(!projects.length){toast("Create a project first");return;}
+ document.getElementById("task-modal").classList.add("open");
+}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
+document.getElementById("project-form").addEventListener("submit",e=>{
+ e.preventDefault();
+ projects.unshift({id:Date.now(),name:document.getElementById("project-name").value.trim(),description:document.getElementById("project-desc").value.trim(),category:document.getElementById("project-category").value,date:document.getElementById("project-date").value});
+ save();e.target.reset();closeModal("project-modal");renderAll();toast("Project created");
+});
+document.getElementById("task-form").addEventListener("submit",e=>{
+ e.preventDefault();
+ tasks.unshift({id:Date.now(),name:document.getElementById("task-name").value.trim(),project:Number(document.getElementById("task-project").value),assignee:document.getElementById("task-assignee").value,date:document.getElementById("task-date").value,status:document.getElementById("task-status").value});
+ save();e.target.reset();closeModal("task-modal");renderAll();toast("Task created");
+});
+function toggleTask(id) {
+ const t=tasks.find(x=>x.id===id);if(!t)return;
+ t.status=t.status==="done"?"todo":"done";save();renderAll();toast("Task updated");
+}
+function cycleTask(id) {
+ const t=tasks.find(x=>x.id===id);if(!t)return;
+ t.status={todo:"progress",progress:"done",done:"todo"}[t.status];
+ save();renderAll();toast("Status changed");
+}
+function deleteTask(id) {
+ if(!confirm("Delete this task?"))return;
+ tasks=tasks.filter(t=>t.id!==id);save();renderAll();toast("Task deleted");
+}
+function deleteProject(id) {
+ if(!confirm("Delete this project and its tasks?"))return;
+ projects=projects.filter(p=>p.id!==id);
+ tasks=tasks.filter(t=>t.project!==id);
+ save();renderAll();toast("Project deleted");
+}
+renderAll();
+</script>
+</body>
+</html>
